@@ -1,0 +1,13 @@
+# 垃圾桶 · 直径 0.44 m，高 0.76 m
+# 用法: forma eval --strict --out trash_can.glb --render trash_can.png tools/forma/trash_can.forma
+
+body = cyl(0.22, 0.70, segs=24, z0=0)
+  | mat("body", color=(0.28, 0.30, 0.30), metallic=0.5, roughness=0.60)
+
+lid = cyl(0.24, 0.06, segs=24, at=(0, 0, 0.73))
+  | mat("lid", color=(0.22, 0.24, 0.24), metallic=0.5, roughness=0.55)
+
+handle = box(0.16, 0.03, 0.03, at=(0, 0, 0.77))
+  | mat("handle", color=(0.18, 0.20, 0.20), metallic=0.6, roughness=0.45)
+
+can = body | add(lid) | add(handle)

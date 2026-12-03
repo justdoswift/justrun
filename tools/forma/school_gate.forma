@@ -1,0 +1,29 @@
+# 县二中校门 · 3.8 x 0.5 x 2.54 m，正面朝 -Y
+# 用法: forma eval --strict --out school_gate.glb --render school_gate.png tools/forma/school_gate.forma
+
+pillar_l = box(0.50, 0.50, 2.40, at=(-1.65, 0, 1.20))
+  | bevel(vertical, 0.03, segs=2)
+  | mat("stone", color=(0.55, 0.53, 0.48), metallic=0.0, roughness=0.85)
+
+pillar_r = box(0.50, 0.50, 2.40, at=(1.65, 0, 1.20))
+  | bevel(vertical, 0.03, segs=2)
+  | mat("stone", color=(0.55, 0.53, 0.48), metallic=0.0, roughness=0.85)
+
+beam = box(3.80, 0.32, 0.28, at=(0, 0, 2.40))
+  | mat("beam", color=(0.50, 0.48, 0.43), metallic=0.0, roughness=0.85)
+
+bar = box(0.05, 0.05, 1.85, z0=0.25)
+  | mat("iron", color=(0.22, 0.25, 0.26), metallic=0.6, roughness=0.45)
+
+bars = bar | array(9, step=(0.30, 0, 0)) | move(-1.20, 0, 0)
+
+rail_top = box(2.90, 0.06, 0.06, at=(0, 0, 2.10))
+  | mat("iron", color=(0.22, 0.25, 0.26), metallic=0.6, roughness=0.45)
+
+rail_bot = box(2.90, 0.06, 0.06, at=(0, 0, 0.28))
+  | mat("iron", color=(0.22, 0.25, 0.26), metallic=0.6, roughness=0.45)
+
+sign = box(1.20, 0.10, 0.30, at=(0, -0.20, 2.30))
+  | mat("sign", color=(0.75, 0.72, 0.62), metallic=0.0, roughness=0.7)
+
+gate = pillar_l | add(pillar_r) | add(beam) | add(bars) | add(rail_top) | add(rail_bot) | add(sign)

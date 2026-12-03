@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "nodes": [
+    {
+      "id": "m1-start",
+      "type": "asset",
+      "title": "一 · 后巷（16:30 出门）",
+      "description": "刚翻出校门，身上 5 块钱、没有作业本。花盆底下和垃圾桶是这一屏的两个搜刮点，右边通游戏厅。",
+      "data": {
+        "assetId": "m1-start",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "m1-arcade",
+      "type": "asset",
+      "title": "二 · 小霸王游戏厅",
+      "description": "街机 1 元换快乐，厕所洗手能洗掉一层痕迹。上机和洗手都要花分钟数，直接吃掉回家的余量。",
+      "data": {
+        "assetId": "m1-arcade",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "m1-netbar",
+      "type": "asset",
+      "title": "三 · 红房子网吧",
+      "description": "交钱上机、蹲着补作业的小胖（2 元买他不揭发）、洗把脸。烟味是这一屏的主要痕迹。",
+      "data": {
+        "assetId": "m1-netbar",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "m1-home",
+      "type": "asset",
+      "title": "四 · 楼道口（17:40 妈妈回家）",
+      "description": "妈妈一到，单元门口就变成盘问入口。早于 17:40 到家则直接进门，不用说话。",
+      "data": {
+        "assetId": "m1-home",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "m1-ask",
+      "type": "asset",
+      "title": "五 · 三问盘问",
+      "description": "妈妈问去哪、跟谁、为什么。说得出口的选项亮，说不出口的灰掉并给出原因——痕迹把借口一个个堵死。",
+      "data": {
+        "assetId": "m1-ask",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "m1-result",
+      "type": "asset",
+      "title": "六 · 结算",
+      "description": "判词分四档：蒙混过关 / 问不出话 / 被戳了两下 / 露馅了，再落到钱、快乐、怀疑和命上。",
+      "data": {
+        "assetId": "m1-result",
+        "mediaType": "image"
+      }
+    },
+    {
+      "id": "loop-text",
+      "type": "text",
+      "title": "M1 一天的结构",
+      "description": "把「一次出门 = 一次 raid」写成可检查的流程：搜到什么、留下什么痕迹、口供能不能自洽。",
+      "data": {
+        "text": "M1 出门（16:30 — 18:30，1 游戏分钟 = 2 秒）\n\n搜　后巷：花盆底 3 元 / 垃圾桶 → 作业本 / 井盖边通知单\n打　游戏厅街机、网吧上机 → 快乐；每次留下痕迹\n撤　洗手洗掉一层痕迹，但每洗一次少 2 分钟；18:30 没进门就算完\n\n痕迹 → 口供 → 盘问：一身烟味堵死「补课」和「写作业」，\n只剩「打球」或者闭嘴；妈妈三问都站得住才算蒙混过关。\n\n自检：scripts/check.sh（数值 / 口供 / HUD 排版 / 输入回放 / 两段 AUTO）",
+        "instruction": ""
+      }
+    }
+  ],
+  "edges": [],
+  "id": "fb1558bd-b137-40c2-9432-15725497e69a"
+}

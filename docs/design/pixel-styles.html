@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>《放学别走》· 四种像素风</title>
+<style>
+@font-face { font-family: Ark; src: url("ark12.ttf"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #12131a; color: #e8ddc4; font-family: Ark, monospace; }
+body { padding: 28px 32px 36px; }
+h1 { font-size: 36px; font-weight: normal; margin: 0 0 6px; letter-spacing: 1px; }
+.sub { font-size: 20px; color: #94b0c2; margin: 0 0 22px; }
+.grid { display: grid; grid-template-columns: 960px 960px; gap: 22px 24px; }
+figure { margin: 0; background: #1a1b24; border: 1px solid #2c2f3c; padding: 10px; }
+figcaption { font-size: 24px; margin: 2px 0 8px; color: #e8ddc4; }
+figcaption b { color: #e8c06a; font-weight: normal; }
+canvas { display: block; width: 960px; height: 540px; image-rendering: pixelated; }
+.desc { font-size: 18px; color: #8f9ba8; margin-top: 8px; line-height: 1.5; }
+.note { margin-top: 22px; font-size: 20px; color: #e8c06a; }
+.note span { color: #8f9ba8; }
+</style>
+</head>
+<body>
+<h1>《放学别走》· 四种像素风</h1>
+<p class="sub">同一个「查隔间」瞬间，侧视长廊。高墙、木门、窄地板、右边厕所；只换像素年代和调色。</p>
+<div class="grid">
+  <figure>
+    <figcaption><b>1</b> 暖色 16-bit · 2005 县中</figcaption>
+    <canvas id="c1" width="480" height="270"></canvas>
+    <div class="desc">奶油墙 + 绿墙裙 + 水磨石，暖白灯。最贴近记忆里的县中，也最好落地。</div>
+  </figure>
+  <figure>
+    <figcaption><b>2</b> 冷色 8-bit · 早读</figcaption>
+    <canvas id="c2" width="480" height="270"></canvas>
+    <div class="desc">蓝灰晨光、低饱和、硬边。比暖色更冷、更紧，像早读前的走廊。</div>
+  </figure>
+  <figure>
+    <figcaption><b>3</b> 四色掌机 · Game Boy</figcaption>
+    <canvas id="c3" width="480" height="270"></canvas>
+    <div class="desc">只有四种绿，靠剪影和抖动读画面。最统一、最省，也最挑构图。</div>
+  </figure>
+  <figure>
+    <figcaption><b>4</b> 霓虹夜 · 包宿</figcaption>
+    <canvas id="c4" width="480" height="270"></canvas>
+    <div class="desc">夜巡、手电、窗外霓虹。给包宿和网吧夜戏准备的另一套光。</div>
+  </figure>
+</div>
+<p class="note">推荐 1 暖色 16-bit：最贴题，角色和场景都能稳做。<span>　·　4 可以留作夜间模式，不冲突。</span></p>
+<script>
+const W = 480, H = 270;
+
+const PAL = {
+  warm: {
+    ink:'#1b1a1f', wall:'#e6dcc4', wall2:'#d6c8ac', wall3:'#b8a88c', trim:'#f4ecd8',
+    green:'#2f5b4e', green2:'#4a7a64', green3:'#1f3f38',
+    floor:'#b98a5e', floor2:'#d2a878', floor3:'#8f6242', floor4:'#6f4a34',
+    wood:'#8f4a3a', wood2:'#b5674f', wood3:'#5f2f27',
+    glass:'#a9c9c4', glass2:'#d8ebe4',
+    tile:'#b9c9c0', tile2:'#93a89e', tile3:'#6f877c',
+    stall:'#4f7a5a', stall2:'#6d9a74', stall3:'#2f4a3a',
+    metal:'#6b7a72', metal2:'#9aa8a0',
+    red:'#b23a3a', red2:'#d05050', red3:'#7a2424',
+    yellow:'#e8c06a', yellow2:'#f5d98a',
+    blue:'#3f6f9f', blue2:'#5f8fbf', blue3:'#2a4f74',
+    skin:'#e3b08a', skin2:'#b87e5e', hair:'#2a2320', hair2:'#4a3a30',
+    white:'#f4efe2', paper:'#f1e6cd', paper2:'#d9c9a8',
+    hud:'#1f3f38', hud2:'#2f5b4e', hudText:'#f4ecd8', hudDim:'#a8b8a8', accent:'#e8c06a',
+    shadow:'rgba(27,26,31,0.22)', light:'rgba(255,217,160,0.16)', cone:'rgba(232,192,106,0.15)'
+  },
+  cool: {
+    ink:'#0b0f1a', wall:'#8fa3b0', wall2:'#7f93a2', wall3:'#647888', trim:'#c8d8de',
+    green:'#2a4f4a', green2:'#3f6f5f', green3:'#173330',
+    floor:'#3f5a66', floor2:'#557582', floor3:'#2f4650', floor4:'#22343d',
+    wood:'#5a3a3a', wood2:'#7a4f4a', wood3:'#3a2426',
+    glass:'#9fd0d8', glass2:'#d0edf2',
+    tile:'#7f9aa0', tile2:'#5f7a80', tile3:'#3f5a60',
+    stall:'#3f6f5f', stall2:'#5f8f7a', stall3:'#244a40',
+    metal:'#506a70', metal2:'#8fa8b0',
+    red:'#c04a4a', red2:'#e06060', red3:'#7a2a2a',
+    yellow:'#f0d070', yellow2:'#ffe8a0',
+    blue:'#4f8fbf', blue2:'#73b0e0', blue3:'#2a5a80',
+    skin:'#d8a080', skin2:'#a87860', hair:'#1f2028', hair2:'#3a3a48',
+    white:'#e8f0f0', paper:'#c8d8de', paper2:'#8fa3b0',
+    hud:'#101a2a', hud2:'#1e2f44', hudText:'#c8e8f0', hudDim:'#6f8a9a', accent:'#73eff7',
+    shadow:'rgba(8,12,20,0.28)', light:'rgba(115,239,247,0.10)', cone:'rgba(159,208,216,0.13)'
+  },
+  gb: {
+    ink:'#0f380f', wall:'#8bac0f', wall2:'#9bbc0f', wall3:'#306230', trim:'#9bbc0f',
+    green:'#306230', green2:'#8bac0f', green3:'#0f380f',
+    floor:'#306230', floor2:'#8bac0f', floor3:'#0f380f', floor4:'#0f380f',
+    wood:'#306230', wood2:'#8bac0f', wood3:'#0f380f',
+    glass:'#9bbc0f', glass2:'#9bbc0f',
+    tile:'#8bac0f', tile2:'#306230', tile3:'#0f380f',
+    stall:'#306230', stall2:'#8bac0f', stall3:'#0f380f',
+    metal:'#306230', metal2:'#8bac0f',
+    red:'#0f380f', red2:'#306230', red3:'#0f380f',
+    yellow:'#9bbc0f', yellow2:'#9bbc0f',
+    blue:'#306230', blue2:'#8bac0f', blue3:'#0f380f',
+    skin:'#9bbc0f', skin2:'#8bac0f', hair:'#0f380f', hair2:'#306230',
+    white:'#9bbc0f', paper:'#0f380f', paper2:'#306230',
+    hud:'#0f380f', hud2:'#306230', hudText:'#9bbc0f', hudDim:'#8bac0f', accent:'#9bbc0f',
+    shadow:'#0f380f', light:'#306230', cone:'#306230'
+  },
+  night: {
+    ink:'#08080f', wall:'#1e2438', wall2:'#262e46', wall3:'#151a28', trim:'#3a4660',
+    green:'#1f4f4a', green2:'#2f6f62', green3:'#0e2a28',
+    floor:'#2a2f45', floor2:'#3a4058', floor3:'#1e2235', floor4:'#12141f',
+    wood:'#4a2a3a', wood2:'#6a3f4a', wood3:'#28151e',
+    glass:'#73eff7', glass2:'#bffcff',
+    tile:'#3a4a5a', tile2:'#2a3846', tile3:'#1a2632',
+    stall:'#2f5f5a', stall2:'#4f8f7a', stall3:'#173a36',
+    metal:'#4a5a6a', metal2:'#8fa8b8',
+    red:'#ff4a6a', red2:'#ff7a8a', red3:'#8a1f3a',
+    yellow:'#ffd166', yellow2:'#fff0b0',
+    blue:'#4f8fbf', blue2:'#73b0e0', blue3:'#2a5a80',
+    skin:'#e0a080', skin2:'#a87860', hair:'#14141c', hair2:'#2a2a38',
+    white:'#f0f0ff', paper:'#141a26', paper2:'#2a3346',
+    hud:'#08080f', hud2:'#141a26', hudText:'#73eff7', hudDim:'#6f8aa0', accent:'#ff4fa0',
+    shadow:'rgba(0,0,0,0.45)', light:'rgba(115,239,247,0.10)', cone:'rgba(255,240,180,0.18)'
+  }
+};
+
+function r(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+function t(c, s, x, y, col, size = 12) {
+  c.fillStyle = col; c.font = size + 'px Ark'; c.textBaseline = 'top'; c.textAlign = 'left';
+  c.fillText(s, x, y);
+}
+function tc(c, s, x, y, col, size = 12) {
+  c.fillStyle = col; c.font = size + 'px Ark'; c.textBaseline = 'top'; c.textAlign = 'center';
+  c.fillText(s, x, y); c.textAlign = 'left';
+}
+function dither(c, x, y, w, h, col, step = 2, phase = 0) {
+  c.fillStyle = col;
+  for (let yy = y; yy < y + h; yy++)
+    for (let xx = x; xx < x + w; xx++)
+      if (((xx + yy + phase) % step) === 0) c.fillRect(xx, yy, 1, 1);
+}
+function poly(c, pts, col) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath(); c.fill();
+}
+function cone(c, x0, y0, x1, y1, half, col, steps = 18) {
+  for (let i = 0; i < steps; i++) {
+    const f = i / (steps - 1);
+    const x = Math.round(x0 + (x1 - x0) * f);
+    const y = Math.round(y0 + (y1 - y0) * f);
+    const w = Math.round(half * (0.2 + f));
+    r(c, x - w, y, w * 2, 2, col);
+  }
+}
+
+// ---------- 走廊 ----------
+function drawWall(c, p) {
+  r(c, 20, 24, 320, 172, p.wall);
+  for (let y = 30; y < 160; y += 10) r(c, 20, y, 320, 1, p.wall2);
+  for (let x = 20; x < 340; x += 80) r(c, x, 24, 1, 136, p.wall3);
+  // 顶部灯带
+  r(c, 20, 24, 320, 10, p.wall2);
+  for (const x of [60, 150, 240]) {
+    r(c, x, 25, 36, 3, p.yellow);
+    r(c, x + 2, 28, 32, 4, p.light);
+  }
+  // 横幅
+  r(c, 20, 36, 320, 16, p.red);
+  for (let x = 28; x < 340; x += 34) r(c, x, 36, 2, 16, p.red3);
+  r(c, 20, 36, 320, 1, p.red2);
+  r(c, 20, 51, 320, 1, p.red3);
+  tc(c, '好好学习    天天向上', 180, 38, p.yellow, 12);
+  r(c, 20, 52, 320, 2, p.shadow);
+  // 墙裙
+  r(c, 20, 160, 320, 36, p.green);
+  r(c, 20, 160, 320, 2, p.trim);
+  r(c, 20, 194, 320, 2, p.green3);
+  // 门
+  for (let i = 0; i < 3; i++) {
+    const x = 50 + i * 80;
+    r(c, x - 3, 62, 46, 98, p.wood3);
+    r(c, x, 64, 40, 92, p.wood);
+    r(c, x + 4, 68, 32, 34, p.glass);
+    r(c, x + 4, 68, 32, 1, p.glass2);
+    r(c, x + 20, 68, 1, 34, p.wood3);
+    r(c, x + 4, 86, 32, 1, p.wood3);
+    r(c, x + 4, 106, 32, 46, p.wood2);
+    r(c, x + 4, 106, 32, 1, p.wood3);
+    r(c, x + 30, 130, 3, 4, p.yellow);
+    r(c, x + 4, 64, 32, 1, p.wood2);
+    r(c, x + 7, 58, 26, 5, p.white);
+    t(c, '初一(' + (i + 1) + ')', x + 8, 58, p.ink, 6);
+    // 门缝阴影
+    r(c, x, 156, 40, 2, p.green3);
+    r(c, x - 3, 158, 46, 3, p.shadow);
+  }
+  // 窗
+  for (const x of [100, 180]) {
+    r(c, x - 3, 68, 28, 36, p.trim);
+    r(c, x, 70, 22, 32, p.glass);
+    r(c, x, 70, 22, 1, p.glass2);
+    r(c, x + 10, 70, 1, 32, p.trim);
+    r(c, x, 86, 22, 1, p.trim);
+    r(c, x + 3, 86, 8, 14, p.green);
+    r(c, x + 14, 92, 5, 8, p.green2);
+    r(c, x - 3, 104, 28, 2, p.wood3);
+  }
+  // 学习园地
+  r(c, 260, 64, 64, 52, p.wood3);
+  r(c, 262, 66, 60, 48, p.wood2);
+  for (let i = 0; i < 4; i++) {
+    const px = 266 + (i % 2) * 28, py = 70 + Math.floor(i / 2) * 18;
+    r(c, px, py, 22, 12, p.white);
+    r(c, px + 2, py + 3, 18, 1, p.red);
+    r(c, px + 2, py + 6, 14, 1, p.ink);
+  }
+  r(c, 306, 96, 8, 8, p.red);
+  // 钟
+  r(c, 232, 54, 14, 14, p.trim); r(c, 234, 56, 10, 10, p.tile2);
+  r(c, 238, 58, 1, 5, p.ink); r(c, 238, 62, 4, 1, p.ink);
+  // 流动红旗
+  poly(c, [[324, 54], [338, 54], [331, 66]], p.red);
+  r(c, 323, 54, 1, 14, p.metal2);
+  // 消防警铃 / 静
+  r(c, 118, 120, 10, 12, p.red);
+  r(c, 120, 122, 6, 8, p.red2);
+  r(c, 326, 118, 12, 18, p.white);
+  r(c, 329, 122, 6, 1, p.red);
+  r(c, 329, 126, 6, 1, p.ink);
+  // 污渍
+  r(c, 30, 120, 8, 1, p.wall3); r(c, 196, 76, 1, 12, p.wall3);
+  r(c, 140, 146, 6, 1, p.wall3);
+}
+
+function drawFloor(c, p, style) {
+  r(c, 20, 196, 320, 36, p.floor);
+  for (let x = 20; x < 340; x += 16) r(c, x, 196, 1, 36, p.floor4);
+  for (let y = 196; y < 232; y += 16) r(c, 20, y, 320, 1, p.floor4);
+  for (let i = 0; i < 80; i++) {
+    const x = 20 + ((i * 37) % 320), y = 196 + ((i * 53) % 36);
+    r(c, x, y, 1, 1, i % 3 ? p.floor2 : p.floor3);
+  }
+  // 窗光落在地上
+  dither(c, 80, 196, 130, 32, p.floor2, 2, 0);
+  // 墙脚阴影
+  r(c, 20, 196, 320, 3, p.shadow);
+  // 长椅
+  r(c, 28, 210, 44, 4, p.wood2);
+  r(c, 28, 214, 44, 8, p.wood);
+  r(c, 33, 222, 3, 6, p.wood3);
+  r(c, 64, 222, 3, 6, p.wood3);
+  // 饮水机
+  r(c, 84, 204, 16, 24, p.white);
+  r(c, 87, 198, 10, 8, p.blue);
+  r(c, 90, 210, 4, 6, p.glass);
+  r(c, 84, 226, 16, 1, p.ink);
+  // 绿植
+  r(c, 318, 212, 12, 8, p.wood);
+  r(c, 320, 204, 8, 8, p.green);
+  r(c, 315, 208, 5, 5, p.green2);
+  r(c, 328, 208, 5, 5, p.green2);
+  // 地上的书包 / 篮球
+  r(c, 124, 212, 14, 10, p.red);
+  r(c, 127, 209, 8, 3, p.red3);
+  r(c, 128, 214, 3, 6, p.yellow);
+  r(c, 298, 214, 10, 10, p.wood2);
+  r(c, 300, 216, 6, 6, p.wood);
+  r(c, 301, 215, 4, 1, p.ink);
+  // 纸屑
+  r(c, 120, 222, 3, 2, p.white);
+  r(c, 180, 204, 2, 3, p.floor2);
+}
+
+function drawToilet(c, p, style) {
+  // 厕所墙
+  r(c, 340, 24, 140, 172, p.tile);
+  for (let x = 340; x < 480; x += 12) r(c, x, 24, 1, 172, p.tile2);
+  for (let y = 24; y < 196; y += 12) r(c, 340, y, 140, 1, p.tile2);
+  r(c, 340, 24, 2, 172, p.ink);
+  // 男厕所牌
+  r(c, 350, 38, 44, 14, p.blue);
+  t(c, '男厕所', 354, 40, p.white, 10);
+  // 窗
+  r(c, 444, 44, 28, 22, p.trim);
+  r(c, 446, 46, 24, 18, p.glass);
+  r(c, 446, 46, 24, 1, p.glass2);
+  r(c, 458, 46, 1, 18, p.trim);
+  // 三个隔间门
+  for (let i = 0; i < 3; i++) {
+    const x = 360 + i * 40;
+    r(c, x, 110, 40, 78, p.stall3);
+    r(c, x + 2, 112, 36, 74, p.stall);
+    r(c, x + 2, 112, 36, 2, p.stall2);
+    r(c, x + 4, 118, 32, 2, p.stall3);
+    r(c, x + 32, 146, 3, 4, p.yellow);
+    r(c, x + 2, 186, 36, 2, p.stall3);
+    // 门下缝隙和里面
+    r(c, x + 2, 186, 36, 2, p.ink);
+    if (i === 1) {
+      r(c, x + 16, 150, 5, 4, p.red);
+      // 藏在里面的鞋
+      r(c, x + 10, 188, 8, 4, p.white);
+      r(c, x + 22, 188, 8, 4, p.white);
+      r(c, x + 10, 191, 8, 1, p.ink);
+      r(c, x + 22, 191, 8, 1, p.ink);
+    }
+  }
+  // 洗手台
+  r(c, 440, 160, 38, 36, p.tile2);
+  r(c, 442, 162, 34, 6, p.white);
+  r(c, 446, 164, 26, 3, p.glass);
+  r(c, 458, 156, 2, 6, p.metal);
+  r(c, 460, 156, 8, 1, p.metal);
+  r(c, 442, 178, 34, 2, p.tile3);
+  // 镜子
+  r(c, 442, 120, 34, 30, p.trim);
+  r(c, 444, 122, 30, 26, p.glass);
+  r(c, 446, 124, 26, 1, p.glass2);
+  // 地漏
+  r(c, 360, 214, 6, 2, p.ink);
+  // 拖把桶
+  r(c, 342, 174, 10, 10, p.yellow);
+  r(c, 344, 168, 2, 12, p.metal2);
+}
+
+function drawGate(c, p) {
+  // 门外亮光
+  for (let i = 0; i < 5; i++) r(c, i * 4, 110, 4, 86, i % 2 ? p.glass : p.glass2);
+  r(c, 0, 196, 20, 36, p.floor3);
+  r(c, 0, 102, 20, 8, p.metal);
+  r(c, 0, 196, 20, 8, p.metal);
+  for (const x of [2, 6, 10]) r(c, x, 110, 2, 86, p.metal2);
+  r(c, 0, 140, 18, 2, p.metal2);
+  r(c, 22, 44, 30, 14, p.white);
+  t(c, '县二中', 25, 46, p.ink, 8);
+  // 门卫室
+  r(c, 0, 160, 20, 36, p.green2);
+  r(c, 2, 166, 16, 12, p.yellow);
+  r(c, 4, 168, 12, 8, p.glass2);
+  r(c, 0, 156, 22, 5, p.red3);
+}
+
+function drawTeacher(c, p, style) {
+  const x = 382, feet = 196;
+  // 手电筒 / 视线
+  if (style === 'night') {
+    cone(c, x + 16, 128, 420, 168, 22, 'rgba(255,240,180,0.18)', 26);
+    cone(c, x + 16, 128, 420, 168, 11, 'rgba(255,240,180,0.28)', 26);
+  } else {
+    cone(c, x + 16, 128, 420, 168, 12, p.cone, 22);
+  }
+  // 影子
+  dither(c, x - 18, feet - 3, 36, 6, p.shadow, 2, 1);
+  // 腿（深色袜）和鞋
+  r(c, x - 8, feet - 18, 6, 16, p.green3);
+  r(c, x + 4, feet - 18, 6, 16, p.green3);
+  r(c, x - 9, feet - 4, 9, 4, p.ink);
+  r(c, x + 2, feet - 4, 9, 4, p.ink);
+  r(c, x - 8, feet - 18, 1, 14, p.green);
+  r(c, x + 4, feet - 18, 1, 14, p.green);
+  // 裙子
+  poly(c, [[x - 17, feet - 30], [x + 17, feet - 30], [x + 15, feet - 16], [x - 15, feet - 16]], p.green3);
+  for (let i = -12; i <= 12; i += 6) r(c, x + i, feet - 29, 1, 13, p.green);
+  r(c, x - 15, feet - 30, 30, 1, p.green2);
+  r(c, x - 15, feet - 17, 30, 1, p.green);
+  // 白衬衫
+  r(c, x - 5, feet - 64, 10, 35, p.white);
+  r(c, x - 6, feet - 64, 2, 34, p.paper2);
+  r(c, x + 4, feet - 64, 2, 34, p.white);
+  // 开衫
+  r(c, x - 14, feet - 64, 9, 35, p.green2);
+  r(c, x + 5, feet - 64, 9, 35, p.green2);
+  r(c, x - 14, feet - 64, 1, 34, p.green);
+  r(c, x + 13, feet - 64, 1, 34, p.green3);
+  r(c, x - 14, feet - 64, 9, 1, p.green);
+  r(c, x + 5, feet - 64, 9, 1, p.green);
+  // 领子
+  poly(c, [[x - 5, feet - 64], [x - 1, feet - 64], [x - 3, feet - 52]], p.trim);
+  poly(c, [[x + 5, feet - 64], [x + 1, feet - 64], [x + 3, feet - 52]], p.trim);
+  // 扣子
+  r(c, x - 1, feet - 48, 2, 2, p.wood3);
+  r(c, x - 1, feet - 40, 2, 2, p.wood3);
+  // 左臂 + 笔记本
+  r(c, x - 18, feet - 58, 5, 22, p.green2);
+  r(c, x - 18, feet - 36, 5, 4, p.skin);
+  r(c, x - 20, feet - 48, 8, 10, p.red);
+  r(c, x - 20, feet - 48, 8, 1, p.white);
+  r(c, x - 19, feet - 45, 6, 1, p.red3);
+  // 右臂，手搭在隔间门上
+  r(c, x + 14, feet - 58, 5, 22, p.green2);
+  r(c, x + 15, feet - 36, 5, 4, p.skin);
+  r(c, x + 18, feet - 38, 5, 3, p.skin2);
+  // 脖子
+  r(c, x - 3, feet - 68, 6, 5, p.skin2);
+  // 脸
+  r(c, x - 11, feet - 92, 22, 24, p.skin);
+  r(c, x - 11, feet - 92, 1, 22, p.skin2);
+  // 头发：后脑、帽盖、发髻
+  r(c, x - 13, feet - 94, 26, 6, p.hair);
+  r(c, x - 13, feet - 90, 4, 17, p.hair);
+  r(c, x - 6, feet - 99, 13, 7, p.hair);
+  r(c, x - 3, feet - 97, 7, 2, p.hair2);
+  r(c, x + 8, feet - 90, 4, 6, p.hair);
+  r(c, x - 12, feet - 88, 2, 2, p.hair2);
+  // 耳朵、鼻子、嘴
+  r(c, x - 12, feet - 82, 2, 4, p.skin2);
+  r(c, x + 11, feet - 80, 3, 3, p.skin);
+  r(c, x + 12, feet - 79, 1, 2, p.skin2);
+  r(c, x + 2, feet - 74, 4, 1, p.skin2);
+  // 眼镜（侧脸，右镜片）
+  r(c, x - 6, feet - 83, 7, 1, p.ink);
+  r(c, x + 3, feet - 83, 8, 1, p.ink);
+  r(c, x + 1, feet - 83, 2, 1, p.ink);
+  r(c, x - 6, feet - 82, 1, 4, p.ink);
+  r(c, x + 10, feet - 82, 1, 4, p.ink);
+  r(c, x - 2, feet - 82, 1, 4, p.ink);
+  r(c, x - 5, feet - 82, 4, 3, p.glass);
+  r(c, x + 4, feet - 82, 5, 3, p.glass);
+  r(c, x - 5, feet - 81, 1, 1, p.glass2);
+  r(c, x + 4, feet - 81, 1, 1, p.glass2);
+  // 领口
+  r(c, x - 4, feet - 66, 8, 3, p.trim);
+  // 手按门（门在 400）
+  r(c, 400, feet - 42, 4, 5, p.skin2);
+}
+
+function drawLighting(c, p, style) {
+  if (style === 'gb') {
+    dither(c, 20, 52, 320, 2, p.green3, 2, 0);
+    dither(c, 20, 196, 320, 4, p.green3, 2, 0);
+    return;
+  }
+  for (const x of [60, 150, 240]) dither(c, x - 4, 36, 44, 20, p.light, 3, 0);
+  dither(c, 100, 70, 22, 60, p.light, 3, 0);
+  dither(c, 180, 70, 22, 60, p.light, 3, 0);
+  dither(c, 20, 52, 320, 3, p.shadow, 2, 0);
+  c.fillStyle = 'rgba(0,0,0,0.12)';
+  c.fillRect(0, 0, W, 4); c.fillRect(0, H - 4, W, 4);
+  c.fillRect(0, 0, 4, H); c.fillRect(W - 4, 0, 4, H);
+}
+
+function drawHUD(c, p) {
+  r(c, 0, 0, 480, 24, p.hud);
+  r(c, 0, 23, 480, 1, p.accent);
+  t(c, '08:13', 8, 6, p.hudText, 12);
+  t(c, '周三 早读', 52, 7, p.hudDim, 10);
+  t(c, '目标：别出声', 166, 7, p.accent, 10);
+  // 心
+  r(c, 301, 9, 2, 2, p.red); r(c, 305, 9, 2, 2, p.red);
+  r(c, 300, 10, 8, 2, p.red); r(c, 301, 12, 6, 1, p.red);
+  r(c, 302, 13, 4, 1, p.red); r(c, 303, 14, 2, 1, p.red);
+  t(c, '100', 311, 6, p.hudText, 12);
+  // 钱
+  r(c, 346, 8, 4, 1, p.yellow); r(c, 345, 9, 6, 6, p.yellow);
+  r(c, 346, 15, 4, 1, p.yellow); r(c, 348, 10, 1, 4, p.wood2);
+  t(c, '12', 355, 6, p.hudText, 12);
+  // 快乐
+  r(c, 393, 8, 6, 1, p.yellow); r(c, 392, 9, 8, 5, p.yellow);
+  r(c, 393, 14, 6, 1, p.yellow); r(c, 394, 10, 1, 2, p.ink);
+  r(c, 397, 10, 1, 2, p.ink); r(c, 394, 13, 4, 1, p.ink);
+  t(c, '50', 403, 6, p.hudText, 12);
+}
+
+function drawPortrait(c, x, y, p) {
+  r(c, x, y, 30, 30, p.paper2);
+  r(c, x + 9, y + 2, 12, 4, p.hair);
+  r(c, x + 6, y + 6, 18, 14, p.skin);
+  r(c, x + 6, y + 4, 18, 4, p.hair);
+  r(c, x + 8, y + 11, 4, 2, p.ink);
+  r(c, x + 18, y + 11, 4, 2, p.ink);
+  r(c, x + 13, y + 11, 2, 1, p.ink);
+  r(c, x + 6, y + 20, 18, 8, p.green2);
+  r(c, x + 10, y + 22, 10, 4, p.white);
+}
+
+function drawDialogue(c, p, style) {
+  r(c, 0, 232, 480, 38, p.paper);
+  r(c, 0, 232, 480, 1, p.ink);
+  r(c, 0, 269, 480, 1, p.ink);
+  r(c, 0, 233, 480, 1, p.accent);
+  drawPortrait(c, 8, 236, p);
+  r(c, 46, 235, 44, 12, p.red);
+  t(c, '李老师', 48, 236, p.white, 10);
+  t(c, '里面有人吗？', 96, 235, p.ink, 12);
+  t(c, '屏住呼吸，别动', 96, 252, p.hudDim, 8);
+  r(c, 176, 253, 180, 5, p.ink);
+  r(c, 176, 253, 90, 5, p.accent);
+  t(c, '别按任何键', 390, 252, p.hudDim, 8);
+}
+
+function nightFX(c, p) {
+  // 窗外霓虹
+  r(c, 446, 46, 24, 18, 'rgba(115,239,247,0.25)');
+  r(c, 448, 48, 20, 3, 'rgba(255,79,160,0.55)');
+  // 扫描线
+  c.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let y = 0; y < H; y += 2) c.fillRect(0, y, W, 1);
+  // 四角压暗
+  c.fillStyle = 'rgba(0,0,0,0.35)';
+  c.fillRect(0, 0, W, 6); c.fillRect(0, H - 6, W, 6);
+  c.fillRect(0, 0, 6, H); c.fillRect(W - 6, 0, 6, H);
+}
+
+function drawScene(c, p, style) {
+  c.imageSmoothingEnabled = false;
+  r(c, 0, 0, W, H, p.ink);
+  drawWall(c, p);
+  drawFloor(c, p, style);
+  drawGate(c, p);
+  drawToilet(c, p, style);
+  drawTeacher(c, p, style);
+  drawLighting(c, p, style);
+  drawHUD(c, p);
+  drawDialogue(c, p, style);
+  if (style === 'night') nightFX(c, p);
+}
+
+function drawAll() {
+  const styles = [['c1', 'warm'], ['c2', 'cool'], ['c3', 'gb'], ['c4', 'night']];
+  for (const [id, style] of styles) {
+    const canvas = document.getElementById(id);
+    const c = canvas.getContext('2d');
+    drawScene(c, PAL[style], style);
+  }
+}
+
+document.fonts.load('12px Ark').then(drawAll).catch(drawAll);
+document.fonts.ready.then(drawAll);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# 街机柜 · 0.62 x 0.68 x 1.72 m，正面朝 -Y
+# 用法: forma eval --strict --out arcade_cabinet.glb --render arcade_cabinet.png tools/forma/arcade_cabinet.forma
+
+body = box(0.62, 0.68, 1.72, z0=0)
+  | bevel(vertical, 0.035, segs=2)
+  | mat("cabinet", color=(0.16, 0.14, 0.16), metallic=0.15, roughness=0.72)
+
+marquee = box(0.54, 0.05, 0.16, at=(0, -0.345, 1.52))
+  | mat("marquee", color=(0.55, 0.16, 0.12), metallic=0.0, roughness=0.6)
+
+bezel = box(0.54, 0.04, 0.40, at=(0, -0.345, 1.20))
+  | mat("bezel", color=(0.08, 0.08, 0.09), metallic=0.2, roughness=0.5)
+
+screen = box(0.44, 0.04, 0.30, at=(0, -0.35, 1.20))
+  | mat("screen", color=(0.10, 0.22, 0.30), metallic=0.0, roughness=0.25)
+
+panel = box(0.58, 0.20, 0.08, at=(0, -0.36, 0.92))
+  | mat("panel", color=(0.12, 0.11, 0.12), metallic=0.1, roughness=0.65)
+
+stick = cyl(0.018, 0.09, segs=16, at=(-0.16, -0.40, 0.99))
+  | mat("stick", color=(0.05, 0.05, 0.05), metallic=0.4, roughness=0.4)
+
+ball = sphere(0.035, segs=16) | move(-0.16, -0.40, 1.04)
+  | mat("ball", color=(0.55, 0.16, 0.12), metallic=0.0, roughness=0.5)
+
+btn1 = cyl(0.028, 0.03, segs=16, at=(0.02, -0.40, 0.965))
+  | mat("btn1", color=(0.75, 0.55, 0.20), metallic=0.1, roughness=0.5)
+
+btn2 = cyl(0.028, 0.03, segs=16, at=(0.12, -0.40, 0.965))
+  | mat("btn2", color=(0.20, 0.45, 0.55), metallic=0.1, roughness=0.5)
+
+coin = box(0.18, 0.02, 0.22, at=(0, -0.345, 0.48))
+  | mat("coin", color=(0.55, 0.42, 0.18), metallic=0.6, roughness=0.35)
+
+cabinet = body | add(marquee) | add(bezel) | add(screen) | add(panel) | add(stick) | add(ball) | add(btn1) | add(btn2) | add(coin)

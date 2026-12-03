@@ -1,0 +1,7 @@
+.godot/
+dist/
+.DS_Store
+.amp/in/
+.ohmygame/build/
+__pycache__/
+*.pyc
