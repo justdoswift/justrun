@@ -13,6 +13,8 @@ const CHASE_SPEED := 94.0
 const VISION_DIST := 84.0
 const VISION_ANGLE := deg_to_rad(54.0)
 const CATCH_DIST := 17.0
+## 开场缓冲：进场景先站 3 秒，让玩家看清目标再开始巡逻
+const START_GRACE := 3.0
 const RED := Color("#b13e53")
 const YELLOW := Color("#ffcd75")
 
@@ -28,6 +30,7 @@ var waypoint := Vector2(366, 168)
 var lost_time := 0.0
 var _bob := 0.0
 var _announced := false
+var grace := START_GRACE
 
 
 func _ready() -> void:
@@ -69,6 +72,10 @@ func setup(p: Node2D, l: Node2D) -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == State.DONE or player == null:
+		return
+	if grace > 0.0:
+		grace -= delta
+		velocity = Vector2.ZERO
 		return
 
 	match state:
