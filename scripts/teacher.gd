@@ -126,7 +126,7 @@ func _chase(delta: float) -> void:
 
 	if dist < CATCH_DIST:
 		state = State.DONE
-		player_caught.emit("班主任：花永奇，你给我站住！")
+		player_caught.emit("班主任：大花，你给我站住！")
 		return
 
 	if not sees_player():

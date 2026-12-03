@@ -305,7 +305,7 @@ func _apply_stage() -> void:
 			player.position = Vector2(250, 168)
 			teacher.position = Vector2(234, 168)
 			game.minutes = 496
-			game.fail_run("班主任：花永奇，你给我站住！")
+			game.fail_run("班主任：大花，你给我站住！")
 			_finish_run()
 		"escaped":
 			player.position = Vector2(62, 160)
