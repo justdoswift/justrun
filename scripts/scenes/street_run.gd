@@ -55,7 +55,7 @@ func _ready() -> void:
 
 	player = Player.new()
 	player.position = street.spawn_at("left")
-	add_child(player)
+	street.world.add_child(player)
 
 	hud_layer = CanvasLayer.new()
 	hud_layer.layer = 10
@@ -501,15 +501,15 @@ func _apply_stage() -> void:
 	match _stage:
 		"arcade":
 			street.enter("arcade", "left")
-			player.position = street.spawn_at("left") + Vector2(120, 0)
+			player.position = Vector2(158, 200)
 			game.minutes = 17 * 60 + 5
 		"netbar":
 			street.enter("netbar", "left")
-			player.position = street.spawn_at("left") + Vector2(140, 0)
+			player.position = Vector2(196, 222)
 			game.minutes = 17 * 60 + 20
 		"home":
 			street.enter("wayhome", "left")
-			player.position = street.spawn_at("left") + Vector2(280, 0)
+			player.position = Vector2(452, 176)
 			game.minutes = 17 * 60 + 55
 			street.mom_present = true
 			game.traces.add("smoke")
@@ -604,7 +604,7 @@ func _walk_to_spot(id: String) -> bool:
 	var spot: Dictionary = street.spot_by_id(id)
 	if spot.is_empty():
 		return false
-	var target: Vector2 = spot["at"] + Vector2(0, -8)
+	var target: Vector2 = spot["at"]
 	if _auto_wait > 9.0:
 		player.position = target
 		return true
