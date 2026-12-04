@@ -145,6 +145,11 @@ var mom_present := false
 var walls_root: Node2D
 var world: Node2D
 var tiles := {}
+var sky_alley: Texture2D
+var sky_dusk: Texture2D
+var sign_arcade: Texture2D
+var sign_netbar: Texture2D
+var sign_notice: Texture2D
 
 var _used := {}
 var _prop_tex := {}
@@ -161,6 +166,11 @@ func _ready() -> void:
 		font = ThemeDB.fallback_font
 	for name in ["asphalt", "brick", "arcade_floor", "net_floor"]:
 		tiles[name] = _load_tiles(name)
+	sky_alley = _load_tex("res://assets/backdrops/sky_alley.png")
+	sky_dusk = _load_tex("res://assets/backdrops/sky_dusk.png")
+	sign_arcade = _load_tex("res://assets/props/sign_arcade.png")
+	sign_netbar = _load_tex("res://assets/props/sign_netbar.png")
+	sign_notice = _load_tex("res://assets/props/sign_notice.png")
 	walls_root = Node2D.new()
 	add_child(walls_root)
 	world = Node2D.new()
@@ -262,6 +272,12 @@ func add_wall(rect: Rect2) -> void:
 	shape.shape = box
 	body.add_child(shape)
 	walls_root.add_child(body)
+
+
+func _load_tex(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path)
 
 
 func _load_tiles(name: String) -> Array:
@@ -412,10 +428,9 @@ func _draw_spot_marks() -> void:
 
 
 func _draw_alley() -> void:
-	# 傍晚的天：上暗下亮，只露出楼顶一条
-	draw_rect(Rect2(0, 0, 480, 76), SKY_HIGH)
-	for i in 4:
-		draw_rect(Rect2(0, 28 + i * 12, 480, 12), Color(SKY_LOW, 0.20 + i * 0.10))
+	# 傍晚的天：抖动渐变贴图
+	if sky_alley != null:
+		draw_texture(sky_alley, Vector2.ZERO)
 	# 对面的旧砖楼（60%）：砖墙瓦片
 	_tile_rect(Rect2(0, 6, 480, 70), tiles["brick"], 64, 3, 24)
 	# 傍晚的冷光压一层，把砖的红色拉回灰
@@ -478,10 +493,9 @@ func _draw_arcade() -> void:
 	# 地面：地砖瓦片 + 墙脚影
 	_tile_rect(Rect2(0, 76, 480, 194), tiles["arcade_floor"], 24, 0)
 	draw_rect(Rect2(0, 76, 480, 4), Color(BASE_SHADOW, 0.6))
-	# 招牌：暗底红边 + 暖字，10% 点睛不用霓虹
-	draw_rect(Rect2(20, 34, 252, 32), Color("#2a2226"))
-	draw_rect(Rect2(20, 34, 252, 2), ACCENT_RED)
-	draw_rect(Rect2(20, 64, 252, 2), ACCENT_RED_DEEP)
+	# 招牌底板：贴图；字仍用像素字体画，保持清晰
+	if sign_arcade != null:
+		draw_texture(sign_arcade, Vector2(20, 34))
 	draw_string(font, Vector2(30, 58), "小霸王", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(WARM_LIGHT, 0.92))
 	draw_string(font, Vector2(118, 57), "游戏厅", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, BRASS)
 	_ellipse(Vector2(146, 66), 118, 10, Color(WARM_LIGHT, 0.035))
@@ -523,15 +537,13 @@ func _draw_netbar() -> void:
 	for i in 3:
 		var a := ang + TAU * i / 3.0
 		draw_line(Vector2(170, 42), Vector2(170 + cos(a) * 22, 42 + sin(a) * 5), Color(IRON_LIGHT, 0.75), 2.0)
-	# 墙上的禁令牌（反讽）：旧纸 + 红章
-	draw_rect(Rect2(34, 26, 104, 22), Color("#d8d2bd"))
-	draw_rect(Rect2(34, 26, 104, 1), WHITE)
+	# 墙上的禁令牌（反讽）：旧纸和红章做成贴图
+	if sign_notice != null:
+		draw_texture(sign_notice, Vector2(34, 26))
 	draw_string(font, Vector2(38, 41), "禁止未成年人入内", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, INK)
-	draw_rect(Rect2(124, 38, 8, 8), Color(ACCENT_RED, 0.85))
-	# 招牌：暗底红边，红字只做点睛
-	draw_rect(Rect2(190, 34, 146, 30), Color("#241c22"))
-	draw_rect(Rect2(190, 34, 146, 2), ACCENT_RED)
-	draw_rect(Rect2(190, 62, 146, 2), ACCENT_RED_DEEP)
+	# 招牌底板：贴图；红字仍用像素字体
+	if sign_netbar != null:
+		draw_texture(sign_netbar, Vector2(190, 34))
 	draw_string(font, Vector2(200, 57), "红房子网吧", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(ACCENT_RED, 0.92))
 	_ellipse(Vector2(263, 62), 70, 8, Color(ACCENT_RED, 0.06 + 0.02 * sin(glow)))
 	# 机位桌、吧台：贴图在 y-sort 层，这里不再画
@@ -562,11 +574,9 @@ func _draw_netbar() -> void:
 
 
 func _draw_wayhome() -> void:
-	# 傍晚的天空：上暗下暖
-	draw_rect(Rect2(0, 0, 480, 76), SKY_HIGH)
-	for i in 5:
-		draw_rect(Rect2(0, 36 + i * 8, 480, 8), Color(SKY_LOW, 0.15 + i * 0.08))
-	draw_rect(Rect2(0, 64, 480, 12), Color("#5a4a46", 0.16))
+	# 傍晚的天空：抖动渐变贴图（下沿偏暖）
+	if sky_dusk != null:
+		draw_texture(sky_dusk, Vector2.ZERO)
 	# 远处的楼（60%）
 	draw_rect(Rect2(0, 24, 480, 52), Color("#2e2d38"))
 	draw_rect(Rect2(0, 24, 480, 2), Color(BASE_SHADOW, 0.8))
