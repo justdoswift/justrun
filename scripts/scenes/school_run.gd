@@ -27,6 +27,7 @@ var dialogue := ""
 var dialogue_timer := 0.0
 var teacher_gone := false
 var debug_freeze := false
+var audio: Node
 
 var _shot_path := ""
 var _shot_after := 24
@@ -55,6 +56,8 @@ func _ready() -> void:
 	player = Player.new()
 	player.position = Vector2(316, 168)
 	world.add_child(player)
+
+	audio = get_node_or_null("/root/Audio")
 
 	teacher = Teacher.new()
 	teacher.position = Vector2(188, 168)
@@ -129,6 +132,7 @@ func _toggle_hide() -> void:
 	if player.hiding:
 		player.leave_hide()
 		level.set_hidden_stall(-1)
+		_sfx("door", -10.0)
 		hud.toast("你从隔间里出来了。")
 		return
 	var index: int = level.nearest_hide(player.position)
@@ -136,6 +140,7 @@ func _toggle_hide() -> void:
 		player.hide_at(level.hide_spot(index))
 		level.set_hidden_stall(index)
 		game.advance_minutes(1)
+		_sfx("heartbeat", -8.0)
 		hud.toast("你躲进了隔间。别出声。")
 	else:
 		hud.toast("附近没有能躲的地方。")
@@ -165,6 +170,7 @@ func _fail_check() -> void:
 
 func _on_check_started() -> void:
 	checking = true
+	_sfx("knock", -6.0)
 	check_timer = CHECK_SECONDS
 	check_progress = 0.0
 	dialogue = "班主任：里面有人吗？"
@@ -172,6 +178,8 @@ func _on_check_started() -> void:
 
 
 func _on_teacher_caught(reason: String) -> void:
+	_sfx("caught", -4.0)
+	_shake()
 	checking = false
 	check_progress = 0.0
 	dialogue = ""
@@ -181,7 +189,20 @@ func _on_teacher_caught(reason: String) -> void:
 
 func _on_teacher_left() -> void:
 	teacher_gone = true
+	_sfx("door", -8.0)
 	hud.toast("李老师走了。快跑！", 2.5)
+
+
+func _sfx(name: String, volume_db := 0.0) -> void:
+	if audio != null:
+		audio.play(name, volume_db)
+
+
+func _shake() -> void:
+	var tw := create_tween()
+	for i in 5:
+		tw.tween_property(self, "position", Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0)), 0.045)
+	tw.tween_property(self, "position", Vector2.ZERO, 0.08)
 
 
 func _finish_run() -> void:

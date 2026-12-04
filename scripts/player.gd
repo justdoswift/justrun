@@ -20,6 +20,7 @@ var shape: CollisionShape2D
 var _dir := "down"
 var _frame := 0
 var _frame_time := 0.0
+var _step_time := 0.0
 var _frames := {}
 
 
@@ -115,9 +116,14 @@ func _physics_process(delta: float) -> void:
 		while _frame_time >= 1.0:
 			_frame_time -= 1.0
 			_frame = (_frame + 1) % WALK_SEQ.size()
+		_step_time -= delta
+		if _step_time <= 0.0:
+			_step_time = 0.40 if speed <= CROUCH else (0.30 if speed < RUN else 0.22)
+			_play_step()
 	else:
 		_frame = 0
 		_frame_time = 0.0
+		_step_time = 0.0
 
 	var frames: Array = _frames[_dir]
 	if frames.size() > 1:
@@ -127,6 +133,12 @@ func _physics_process(delta: float) -> void:
 		sprite.scale = Vector2(1.0, 0.92)
 	else:
 		sprite.scale = Vector2.ONE
+
+
+func _play_step() -> void:
+	var a := get_node_or_null("/root/Audio")
+	if a != null:
+		a.play_varied("step", -14.0)
 
 
 func _input_dir() -> Vector2:

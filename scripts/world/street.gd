@@ -150,12 +150,15 @@ var sky_dusk: Texture2D
 var sign_arcade: Texture2D
 var sign_netbar: Texture2D
 var sign_notice: Texture2D
+var glow_warm: Texture2D
+var glow_cool: Texture2D
 
 var _used := {}
 var _prop_tex := {}
 var _props: Array[Node2D] = []
 var _hood_sprite: Sprite2D
 var _mom_sprite: Sprite2D
+var _glows: Array[Sprite2D] = []
 var hood_present := false
 
 
@@ -171,6 +174,8 @@ func _ready() -> void:
 	sign_arcade = _load_tex("res://assets/props/sign_arcade.png")
 	sign_netbar = _load_tex("res://assets/props/sign_netbar.png")
 	sign_notice = _load_tex("res://assets/props/sign_notice.png")
+	glow_warm = _load_tex("res://assets/props/glow_warm.png")
+	glow_cool = _load_tex("res://assets/props/glow_cool.png")
 	walls_root = Node2D.new()
 	add_child(walls_root)
 	world = Node2D.new()
@@ -187,6 +192,8 @@ func _process(delta: float) -> void:
 		_hood_sprite.visible = hood_present
 	if _mom_sprite != null:
 		_mom_sprite.visible = mom_present
+	for i in _glows.size():
+		_glows[i].modulate.a = 0.26 + 0.20 * (0.5 + 0.5 * sin(glow * 2.1 + i * 1.9))
 	queue_redraw()
 
 
@@ -339,6 +346,18 @@ func _make_sprite(tex: Texture2D, feet: Vector2) -> Sprite2D:
 	return s
 
 
+func _add_glow(tex: Texture2D, at: Vector2, offset: Vector2) -> void:
+	var g := Sprite2D.new()
+	g.texture = tex
+	g.centered = false
+	g.position = at
+	g.offset = offset
+	g.modulate = Color(1, 1, 1, 0.35)
+	world.add_child(g)
+	_props.append(g)
+	_glows.append(g)
+
+
 func _build_props() -> void:
 	for p in _props:
 		world.remove_child(p)
@@ -346,6 +365,7 @@ func _build_props() -> void:
 	_props.clear()
 	_hood_sprite = null
 	_mom_sprite = null
+	_glows.clear()
 	for d in PROPS.get(room_id, []):
 		var tex := _load_prop(d["tex"])
 		if tex != null:
@@ -356,6 +376,12 @@ func _build_props() -> void:
 	elif room_id == "wayhome" and ResourceLoader.exists("res://assets/sprites/mom_32.png"):
 		_mom_sprite = _make_sprite(load("res://assets/sprites/mom_32.png"), Vector2(452, 150))
 		_mom_sprite.visible = mom_present
+	if room_id == "arcade" and glow_warm != null:
+		for i in 3:
+			_add_glow(glow_warm, Vector2(152.0 + i * 58.0, 185), Vector2(-24, -71))
+	elif room_id == "netbar" and glow_cool != null:
+		for i in 3:
+			_add_glow(glow_cool, Vector2(202.0 + i * 72.0, 211), Vector2(-24, -85))
 
 
 # ---------------------------------------------------------------- 绘制工具

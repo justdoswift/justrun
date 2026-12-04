@@ -6,6 +6,7 @@
       assets/props/sign_arcade.png、sign_netbar.png、sign_notice.png
 """
 
+import math
 from pathlib import Path
 
 from PIL import Image
@@ -98,6 +99,21 @@ def sign_board(name, w, h):
     return s.save(name)
 
 
+def glow(name, rgb, w=48, h=36):
+    """柔光块：中心亮、边缘透明，用来叠在屏幕前面做呼吸光。"""
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):
+            dx = (x - (w - 1) / 2) / (w / 2)
+            dy = (y - (h - 1) / 2) / (h / 2)
+            d = min(1.0, math.hypot(dx, dy))
+            a = int((1.0 - d) ** 2 * 110)
+            im.putpixel((x, y), rgb + (a,))
+    PROP_OUT.mkdir(parents=True, exist_ok=True)
+    im.save(PROP_OUT / f"{name}.png")
+    return name
+
+
 def sign_notice():
     """告示纸：旧纸 + 顶部高光 + 右下红章。"""
     w, h = 104, 22
@@ -117,7 +133,9 @@ def main():
     sign_board("sign_arcade", 252, 32)
     sign_board("sign_netbar", 146, 30)
     sign_notice()
-    print("sky + signs done")
+    glow("glow_warm", (240, 217, 168))
+    glow("glow_cool", (140, 174, 199))
+    print("sky + signs + glow done")
 
 
 if __name__ == "__main__":

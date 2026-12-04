@@ -22,6 +22,8 @@ var hud
 var hud_layer
 var ask
 var shakedown
+var audio: Node
+var fade: ColorRect
 
 var dialogue := ""
 var dialogue_timer := 0.0
@@ -71,10 +73,36 @@ func _ready() -> void:
 	hud.shakedown = shakedown
 	street.hood_present = true
 
+	audio = get_node_or_null("/root/Audio")
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 20
+	add_child(fade_layer)
+	fade = ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.position = Vector2.ZERO
+	fade.size = Vector2(480, 270)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(fade)
+
 	_parse_args()
 	_apply_stage()
+	if _stage == "" and not auto_mode:
+		_fade_in(0.45)
 	hud.toast("放学了。六点半之前得进家门。", 3.5)
 	hud.queue_redraw()
+
+
+func _sfx(name: String, volume_db := 0.0) -> void:
+	if audio != null:
+		audio.play(name, volume_db)
+
+
+func _fade_in(duration := 0.28) -> void:
+	if fade == null or _stage != "" or auto_mode:
+		return
+	fade.color = Color(0, 0, 0, 1)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 0.0, duration)
 
 
 func _process(delta: float) -> void:
@@ -122,28 +150,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_W, KEY_UP:
 				shakedown.move(-1)
+				_sfx("blip", -14.0)
 			KEY_S, KEY_DOWN:
 				shakedown.move(1)
+				_sfx("blip", -14.0)
 			KEY_1, KEY_2, KEY_3:
 				shakedown.cursor = clampi(event.keycode - KEY_1, 0, shakedown.options().size() - 1)
 			KEY_E, KEY_ENTER, KEY_SPACE:
 				var choice: String = shakedown.confirm()
 				if choice != "":
+					_sfx("confirm", -10.0)
 					_resolve_shakedown(choice)
+				else:
+					_sfx("wrong", -10.0)
 		return
 
 	if ask.active:
 		match event.keycode:
 			KEY_W, KEY_UP:
 				ask.move(-1)
+				_sfx("blip", -14.0)
 			KEY_S, KEY_DOWN:
 				ask.move(1)
+				_sfx("blip", -14.0)
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 				ask.cursor = clampi(event.keycode - KEY_1, 0, ask.options().size() - 1)
 			KEY_E, KEY_ENTER, KEY_SPACE:
 				if not ask.selectable():
+					_sfx("wrong", -10.0)
 					_say("这话你说不出口。", 1.6)
 				elif ask.confirm():
+					_sfx("confirm", -10.0)
 					if not ask.active:
 						_resolve_ask()
 					else:
@@ -183,12 +220,14 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 		"jar":
 			if _once("jar"):
 				game.add_money(3)
+				_sfx("coin", -6.0)
 				_say("花盆底下压着三块钱。捡了。", 2.4)
 		"trash":
 			if _once("trash"):
 				_time(3)
 				game.traces.add("dirty")
 				flags.has_book = true
+				_sfx("pickup", -8.0)
 				_say("从垃圾桶里翻出一本还算干净的作业本。值。", 2.8)
 			else:
 				_say("翻过了，底下全是菜叶。", 1.6)
@@ -196,11 +235,13 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 			if _once("notice"):
 				_time(1)
 				flags.has_notice = true
+				_sfx("pickup", -8.0)
 				_say("一张补课通知单，日期还能看清。揣兜里。", 2.8)
 			else:
 				_say("纸都湿了。", 1.2)
 		"climb":
 			_time(int(spot.get("cost", 4)))
+			_sfx("door", -8.0)
 			game.hurt(5)
 			_say("翻过矮墙，裤腿蹭了一道灰。省了五分钟。", 2.4)
 			_go(spot)
@@ -213,6 +254,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 				_time(6)
 				game.heal(8)
 				game.add_happy(4)
+				_sfx("coin", -8.0)
 				game.traces.add("oil")
 				_say("泡面加个蛋。汤都喝了。", 2.4)
 			else:
@@ -221,6 +263,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 			if _once("sofa"):
 				_time(3)
 				game.add_money(1)
+				_sfx("pickup", -6.0)
 				game.traces.add("loot")
 				_say("沙发缝里摸出一张点卡，还有一块钱。塞进书包。", 2.8)
 			else:
@@ -231,6 +274,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 			elif game.spend(2):
 				_time(5)
 				flags.friend_help = true
+				_sfx("coin", -8.0)
 				game.add_happy(3)
 				_say("给小胖买了包辣条。他答应帮你圆谎。", 3.0)
 			else:
@@ -239,6 +283,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 			_boot_pc()
 		"wash":
 			_time(2)
+			_sfx("wash", -8.0)
 			var cleaned := _wash()
 			if cleaned:
 				_say("水龙头底下搓了一把。", 2.0)
@@ -246,6 +291,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 				_say("洗了也没用，身上还是那股味儿。", 2.2)
 		"clean":
 			_time(3)
+			_sfx("wash", -8.0)
 			var cleaned2 := _wash()
 			if cleaned2:
 				_say("在楼下的黑暗里拍干净衣服，把硬币塞进鞋垫。", 2.8)
@@ -253,6 +299,7 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 				_say("收拾了半天，好像也没干净多少。", 2.2)
 		"stash":
 			_time(2)
+			_sfx("stash", -6.0)
 			if game.traces.has("loot"):
 				game.traces.clear_all("loot")
 				_say("把点卡塞进电表箱，用鞋盒挡住。妈妈翻书包也找不到。", 3.0)
@@ -262,10 +309,12 @@ func _on_spot(id: String, spot: Dictionary) -> void:
 			else:
 				_say("电表箱里只有灰。", 1.4)
 		"door_home":
+			_sfx("door", -8.0)
 			_go_home()
 		_:
 			if spot.has("to"):
 				_time(int(spot.get("cost", 3)))
+				_sfx("door", -8.0)
 				_go(spot)
 
 
@@ -274,6 +323,7 @@ func _play_arcade() -> void:
 		_say("一块钱都没有了。", 1.4)
 		return
 	_arcade_uses += 1
+	_sfx("arcade", -8.0)
 	_time(10)
 	var gain := maxf(2.0, 7.0 - _arcade_uses * 1.5)
 	game.add_happy(gain)
@@ -292,6 +342,7 @@ func _play_claw() -> void:
 		_say("一块钱都没有了。", 1.4)
 		return
 	_claw_uses += 1
+	_sfx("claw", -8.0)
 	_time(4)
 	game.traces.add("coins")
 	if _claw_uses % 3 == 0:
@@ -307,6 +358,7 @@ func _boot_pc() -> void:
 		_say("上网一小时两块。你只有 %d 块。" % int(game.money), 2.2)
 		return
 	_seat_uses += 1
+	_sfx("confirm", -8.0)
 	_time(15)
 	var gain := maxf(3.0, 10.0 - _seat_uses * 2.5)
 	game.add_happy(gain)
@@ -339,6 +391,7 @@ func _wash() -> bool:
 
 
 func _start_shakedown() -> void:
+	_sfx("caught", -12.0)
 	if shakedown.active:
 		return
 	player.can_move = false
@@ -438,6 +491,8 @@ func _say(text: String, secs := 2.2) -> void:
 
 func _on_room(_id: String) -> void:
 	street.hood_present = _id == "alley" and not flags.hood_done
+	_sfx("door", -8.0)
+	_fade_in()
 	hud.toast(street.room_name(), 1.6)
 
 
