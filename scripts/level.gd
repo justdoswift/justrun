@@ -398,22 +398,46 @@ func _draw_partition() -> void:
 # ---------- 厕所内部 ----------
 
 func _draw_toilet() -> void:
+	# 隔间立柱：三间隔断，立柱落到门沿以下
 	for i in 3:
-		var x := 366 + i * 36
+		var px := 364.0 + i * 36.0
+		draw_rect(Rect2(px, FLOOR_Y, 2, 72), GREEN_DARK)
+		draw_rect(Rect2(px, FLOOR_Y, 1, 72), GREEN_LIGHT)
+		draw_rect(Rect2(px + 2, FLOOR_Y, 1, 72), Color(BASE_SHADOW, 0.22))
+	# 每间：蹲坑、门；空着的门虚掩，有人的门关严并亮红灯
+	for i in 3:
+		var x := 366.0 + i * 36.0
 		_prop("toilet_stall", Vector2(x, FLOOR_Y))
 		_prop("stall_door", Vector2(x, 146))
 		if hidden_stall == i:
-			draw_rect(Rect2(x, 146, 34, 24), Color("#4a5f52", 0.55))
-			draw_rect(Rect2(x + 14, 156, 6, 3), BASE_SHADOW)
-		draw_rect(Rect2(x, 170, 34, 2), Color(BASE_SHADOW, 0.45))
-	# 洗手台
-	draw_rect(Rect2(366, 212, 104, 18), TILE_DARK)
-	draw_rect(Rect2(366, 212, 104, 1), TILE_LIGHT)
+			# 有人：插销上方亮一块红牌，门关严
+			draw_rect(Rect2(x + 25, 151, 6, 5), ACCENT_RED_DEEP)
+			draw_rect(Rect2(x + 25, 151, 6, 3), ACCENT_RED)
+			draw_rect(Rect2(x + 26, 152, 4, 1), Color(1.0, 0.88, 0.80, 0.7))
+		else:
+			# 门虚掩：右侧留一道暗缝
+			draw_rect(Rect2(x + 30, 146, 4, 26), Color(BASE_SHADOW, 0.65))
+	# 洗手台：白瓷砖立面 + 磨石台面，台盆和明装龙头在 sprite 里
+	draw_rect(Rect2(366, 208, 104, 22), TILE)
+	draw_rect(Rect2(366, 208, 104, 2), Color("#e9e5d7"))
+	draw_rect(Rect2(366, 210, 104, 2), TILE_DARK)
+	for row in 3:
+		draw_rect(Rect2(366, 213 + row * 6, 104, 1), Color(BASE_SHADOW, 0.16))
+	for col in 6:
+		draw_rect(Rect2(366 + col * 17, 212, 1, 17), Color(BASE_SHADOW, 0.12))
+	draw_rect(Rect2(366, 228, 104, 2), Color(BASE_SHADOW, 0.4))
 	for i in 3:
-		var x := 370 + i * 36
-		_prop("sink", Vector2(x, 208))
-	# 擦手纸盒 + 拖把桶
-	_prop("paper_towel", Vector2(462, 150))
+		_prop("sink", Vector2(370 + i * 35, 200))
+	# 肥皂
+	draw_rect(Rect2(401, 207, 4, 2), Color("#e8e4d8"))
+	draw_rect(Rect2(401, 207, 4, 1), Color("#f6f2e6"))
+	# 地漏 + 水渍
+	draw_rect(Rect2(412, 188, 8, 6), Color(BASE_SHADOW, 0.35))
+	draw_rect(Rect2(413, 189, 6, 4), Color("#4a504c"))
+	for i in 3:
+		draw_rect(Rect2(414 + i * 2, 189, 1, 4), Color("#20241f"))
+	_light_pool(Vector2(430, 198), 26, 9, BASE_SHADOW, 0.10)
+	_light_pool(Vector2(392, 202), 14, 6, BASE_SHADOW, 0.08)
 
 
 # ---------- 影子 ----------
@@ -465,7 +489,15 @@ func _draw_light() -> void:
 	# 厕所偏冷
 	draw_rect(Rect2(WC_L, FLOOR_Y, WC_R - WC_L, 128), Color(COLD_GLOW))
 	# 厕所整体压暗，别抢走廊的视线
-	draw_rect(Rect2(WC_L, FLOOR_Y, WC_R - WC_L, FLOOR_BOTTOM - FLOOR_Y), Color(0.24, 0.30, 0.34, 0.42))
+	draw_rect(Rect2(WC_L, FLOOR_Y, WC_R - WC_L, FLOOR_BOTTOM - FLOOR_Y), Color(0.24, 0.30, 0.34, 0.34))
+	# 冷白灯管：灰色灯架 + 白管 + 两端堵头，往下打一层冷光
+	draw_rect(Rect2(390, 92, 64, 6), Color("#3c4441"))
+	draw_rect(Rect2(390, 92, 64, 1), Color("#59625e"))
+	draw_rect(Rect2(392, 94, 60, 2), Color("#e6efec"))
+	draw_rect(Rect2(392, 94, 60, 1), Color("#ffffff"))
+	draw_rect(Rect2(389, 93, 2, 4), Color("#2b302e"))
+	draw_rect(Rect2(453, 93, 2, 4), Color("#2b302e"))
+	_light_pool(Vector2(422, 150), 54, 46, Color(0.72, 0.82, 0.86), 0.10)
 	# 厕所门槛
 	draw_rect(Rect2(WC_L - 2, 150, WC_L + 2 - WC_L + 2, 46), Color(BASE_SHADOW, 0.28))
 	# 厕所门口往走廊里淌出来的阴影

@@ -232,40 +232,84 @@ def guard_booth():
 
 # ---------------- 厕所隔间 ----------------
 def toilet_stall(seed=0):
-    """隔间 34×44：后墙瓷砖 + 水箱 + 蹲坑。"""
+    """隔间内部 34×44：白瓷砖背墙 + 高位水箱 + 蹲坑，底部压一条地面带。"""
     s = Sprite(34, 44)
-    s.rect(0, 0, 34, 44, TILE_D)
-    for y in range(0, 44, 8):
-        s.rect(0, y, 34, 1, C(TILE, 120))
-    s.rect(5, 2, 24, 5, "#cfcabb")
-    s.rect(5, 7, 24, 1, TILE_D)
-    s.rect(9, 10, 16, 12, "#cfcabb")
-    s.rect(10, 11, 14, 10, TILE)
-    s.rect(13, 15, 8, 4, TILE_D)
-    s.rect(15, 16, 4, 2, SHADOW)
+    # 白瓷砖背墙
+    s.rect(0, 0, 34, 34, TILE)
+    for y in range(0, 34, 8):
+        s.rect(0, y, 34, 1, C(TILE_D, 190))
+    for x in range(0, 34, 16):
+        s.rect(x, 0, 1, 34, C(TILE_D, 110))
+    s.rect(0, 0, 2, 44, C(SHADOW, 70))
+    s.rect(32, 0, 2, 44, C(SHADOW, 70))
+    # 墙脚 / 地面：压深一档，蹲坑才站得住
+    s.rect(0, 33, 34, 1, C(TILE_D, 230))
+    s.rect(0, 34, 34, 10, C("#a9aa9c", 255))
+    for x in range(0, 34, 16):
+        s.rect(x, 34, 1, 10, C(TILE_D, 150))
+    s.rect(0, 34, 34, 1, C(SHADOW, 55))
+    # 高位水箱：盖沿受光，右侧冲水管落到坑后
+    s.rect(8, 5, 18, 7, "#cfcabb")
+    s.rect(7, 4, 20, 1, WHITE)
+    s.rect(8, 5, 18, 1, "#dedacb")
+    s.rect(9, 11, 16, 1, TILE_D)
+    s.rect(25, 6, 1, 5, C(TILE_D, 140))
+    s.rect(23, 12, 2, 12, IRON_L)
+    s.rect(24, 12, 1, 12, C(IRON_D, 130))
+    s.rect(11, 12, 1, 5, C(IRON_L, 200))
+    s.rect(11, 16, 2, 1, C(IRON_L, 200))
+    # 蹲坑：外沿受光、盆内压深、后沿下水口、前沿脚踏
+    s.rect(9, 24, 16, 14, "#d9d5c7")
+    s.rect(9, 24, 16, 1, WHITE)
+    s.rect(10, 25, 14, 12, "#cfcabb")
+    s.rect(11, 26, 12, 9, "#b9c2b6")
+    s.rect(12, 27, 10, 7, C(TILE_D, 255))
+    s.rect(14, 27, 6, 3, SHADOW)
+    s.rect(15, 28, 2, 1, C("#6f8f8a", 200))
+    s.rect(10, 35, 3, 3, TILE_D)
+    s.rect(21, 35, 3, 3, TILE_D)
+    s.rect(9, 37, 16, 1, C(SHADOW, 90))
+    s.rect(8, 38, 18, 4, C(SHADOW, 40))
     return s.save("toilet_stall")
 
 
 def stall_door(seed=0):
-    """隔间门 34×26：顶边受光，下沿留缝，门板中间一道竖缝。"""
+    """隔间门 34×26：顶沿受光，下沿留缝，合页、插销。"""
     s = Sprite(34, 26)
     s.rect(0, 0, 34, 2, GREEN_L)
-    s.rect(0, 2, 34, 20, GREEN)
-    s.rect(0, 2, 1, 20, C(GREEN_D, 255))
-    s.rect(33, 2, 1, 20, C(GREEN_D, 255))
-    s.rect(15, 4, 1, 16, C(GREEN_D, 255))
-    s.rect(26, 10, 3, 2, BRASS)
-    s.rect(0, 22, 34, 1, C(GREEN_D, 180))
+    s.rect(0, 0, 34, 1, C("#6f9169", 255))
+    s.rect(0, 2, 34, 21, GREEN)
+    s.rect(0, 2, 1, 21, GREEN_D)
+    s.rect(33, 2, 1, 21, GREEN_D)
+    # 合页
+    s.rect(0, 5, 2, 3, IRON_D)
+    s.rect(0, 5, 2, 1, IRON_L)
+    s.rect(0, 14, 2, 3, IRON_D)
+    s.rect(0, 14, 2, 1, IRON_L)
+    # 插销
+    s.rect(28, 11, 4, 2, BRASS)
+    s.rect(31, 10, 2, 1, C(IRON_D, 220))
+    # 下沿透光缝
+    s.rect(0, 23, 34, 3, C(SHADOW, 150))
+    s.rect(1, 23, 32, 1, C(SHADOW, 90))
     return s.save("stall_door")
 
 
 def sink():
-    s = Sprite(30, 12)
-    s.rect(0, 0, 30, 12, "#cfcabb")
-    s.rect(0, 0, 30, 1, WHITE)
-    s.rect(3, 3, 24, 4, TILE)
-    s.rect(14, -2, 2, 4, IRON_L)
-    s.rect(16, -2, 5, 1, IRON_L)
+    """台盆 30×20：明装龙头 + 白瓷盆，盆内压深。"""
+    s = Sprite(30, 20)
+    # 龙头：立管、横臂、向下的出水口、把手
+    s.rect(14, 1, 2, 9, IRON_L)
+    s.rect(14, 1, 1, 9, IRON_D)
+    s.rect(14, 1, 6, 2, IRON_L)
+    s.rect(19, 1, 1, 4, IRON_L)
+    s.rect(11, 1, 3, 1, IRON_L)
+    # 台盆
+    s.rect(2, 10, 26, 2, WHITE)
+    s.rect(3, 12, 24, 5, "#b9c2b6")
+    s.rect(5, 13, 20, 3, TILE_D)
+    s.rect(14, 13, 2, 2, IRON_D)
+    s.rect(2, 17, 26, 1, TILE_D)
     return s.save("sink")
 
 
